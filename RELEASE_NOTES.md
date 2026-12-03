@@ -26,7 +26,7 @@ Check with `adb shell uname -r` before flashing. Requires Magisk.
 ## Working
 
 - ✅ **Internal Wi-Fi monitor mode**: `wlan0`/`phy0` via `con_mode=4` (see docs/05). No injection on the internal chip.
-- ✅ **Bluetooth in Kali via Bluebinder**: `hci_vhci` → `/dev/vhci` → `hci0`
+- ✅ **Bluetooth in Kali via Bluebinder**: `hci_vhci` → `/dev/vhci` → `hci0`. First run `svc bluetooth disable` in NetHunter Terminal → ⋮ → New session → Root shell, then `btup` in Kali.
 - ✅ 60 vendor + 51 NetHunter modules load with no symbol errors; stock Wi-Fi, camera and audio unaffected
 
 Not yet verified with real hardware: individual USB Wi-Fi/SDR/serial adapters. Reports welcome.

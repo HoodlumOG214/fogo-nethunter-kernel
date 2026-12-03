@@ -38,7 +38,7 @@ and run the CRC gate on your build (`scripts/build.sh crc`).
 ## Bluebinder: `Unable to open virtual device`
 
 - `ls -l /dev/vhci`: missing means `hci_vhci.ko` isn't loaded. Check `load.log`, or run `su -c insmod /data/adb/modules/nethunter-kmods/lib/hci_vhci.ko`.
-- Android must release the controller first: `su -c 'svc bluetooth disable'`, then start `bluebinder` in the chroot. Without this you get `No default controller available` / `Can't get device info: No such device`.
+- **Android must release the controller first.** In **NetHunter Terminal**, tap **⋮ (top right) → New session → Root shell** and run `svc bluetooth disable` (from a PC: `adb shell su -c 'svc bluetooth disable'`). Then start `bluebinder` / `btup` in a Kali session. Skipping this gives `No default controller available`, `Can't get device info: No such device`, or `hci0` with BD address `00:00:00:00:00:00`.
 - `Set scan parameters failed: Input/output error` comes from `hcitool lescan`. Use `bluetoothctl scan on` (with `bluetoothd` running in the chroot) instead.
 - `pkill -f bluebinder` from a shell whose own command line contains "bluebinder" kills that shell too. Use `killall bluebinder`.
 - Run `bluebinder` as root inside the chroot, which needs `/dev` bind-mounted. NetHunter does this by default.

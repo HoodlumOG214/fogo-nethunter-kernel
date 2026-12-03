@@ -33,7 +33,8 @@ This installs the NetHunter app, NetHunter Terminal, NetHunter KeX and the NetHu
    ```bash
    apt update && apt full-upgrade -y
    ```
-4. Optional, from the **NetHunter Store**: NetHunter KeX (desktop), Hacker's Keyboard, and Rucky (HID payloads).
+4. Learn the two kinds of NetHunter Terminal session; the Bluetooth steps later need both. **Kali** is the chroot. The **Root shell** is Android itself as root: tap **⋮ (top right) → New session → Root shell**. Android-side commands like `svc bluetooth disable` go in the Root shell.
+5. Optional, from the **NetHunter Store**: NetHunter KeX (desktop), Hacker's Keyboard, and Rucky (HID payloads).
 
 ## 4. Tools the custom kernel enables
 
