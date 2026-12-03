@@ -1,0 +1,6 @@
+*.img
+*.zip
+*.ko
+*.sha256
+out/
+work/
