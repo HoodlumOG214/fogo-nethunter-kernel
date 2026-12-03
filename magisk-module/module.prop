@@ -2,5 +2,5 @@ id=nethunter-kmods
 name=NetHunter fogo kernel modules
 version=5.4.302-moto-gc229ae0da608
 versionCode=1
-author=fogo-nethunter-kernel contributors
+author=YOUR_NAME
 description=Loads NetHunter USB WiFi/BT/SDR/serial modules (hci_vhci for Bluebinder) for kernel 5.4.302-moto-gc229ae0da608

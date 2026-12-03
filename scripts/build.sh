@@ -16,6 +16,7 @@
 #   OUT        output dir                                                       default: ./out
 #   JOBS       make -j                                                          default: nproc
 #   LLVM_BIN   LLVM toolchain bin dir                                           default: newest /usr/lib/llvm-*/bin
+#   KBUILD_BUILD_USER / KBUILD_BUILD_HOST  name in the kernel banner (/proc/version)   default: user@hostname
 set -Eeuo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -58,7 +59,8 @@ mk() {
     CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump \
     STRIP=llvm-strip READELF=llvm-readelf HOSTCC=clang HOSTCXX=clang++ \
     CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_COMPAT=arm-linux-gnueabi- \
-    PYTHON=python3 KCFLAGS=-Wno-error "$@"
+    PYTHON=python3 KCFLAGS=-Wno-error \
+    KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-user}" KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-hostname}" "$@"
 }
 
 cfg_val() { grep -E "^CONFIG_$2=|^# CONFIG_$2 is not set" "$1" | head -1 || echo "CONFIG_$2 absent"; }
