@@ -12,7 +12,8 @@ It is the LineageOS kernel at the exact commit the phone already runs (`5.4.302-
 
 | Feature | Kernel config | Notes |
 |---|---|---|
-| **Bluebinder** (internal Bluetooth in the Kali chroot) | `BT_HCIVHCI=m` → `/dev/vhci` | Fixes `Unable to open virtual device` |
+| **Bluebinder** (internal Bluetooth in the Kali chroot) | `BT_HCIVHCI=m` → `/dev/vhci` | Fixes `Unable to open virtual device` ✅ |
+| **Internal Wi-Fi monitor mode** | stock `wlan.ko` kept loadable (CRC-identical kernel) | `con_mode=4` on `wlan0` ✅ (no injection) |
 | USB Bluetooth dongles | `BT_HCIBTUSB` (+BCM, RTL), `btintel` | |
 | USB Wi-Fi: Ralink / MediaTek | `RT2800USB` (all chip families), `RT73USB`, `MT7601U`, `MT76x0U`, `MT76x2U` | e.g. Alfa AWUS036NH/NHA/ACM, Panda PAU0x |
 | USB Wi-Fi: Atheros | `ATH9K_HTC`, `CARL9170`, `ATH6KL_USB` | e.g. Alfa AWUS036NHA, TL-WN722N v1 |
@@ -29,16 +30,17 @@ In total: **193 modules shipped**, **51 autoloaded** at boot by a Magisk module.
 
 `SYSVIPC`, `POSIX_MQUEUE`, `IPC_NS`, `CFG80211_WEXT`, `MAC80211_MESH`, `CAN*`. Each one changes the CRC of symbols the stock vendor modules import, so Wi-Fi (`wlan.ko`) or the camera would refuse to load. The reasoning is in [docs/07-kmi-and-crc.md](docs/07-kmi-and-crc.md). `MT7921U` doesn't exist in this 5.4 tree.
 
-### Test status (2026-12-01)
+### Test status (v2, build 20261201)
 
 | | |
 |---|---|
-| ✅ | Boots (tested with `fastboot boot`): all 60 vendor modules plus 51 NetHunter modules loaded, no symbol errors |
-| ✅ | `/dev/vhci` present |
-| ✅ | Internal Wi-Fi (`wlan0`) works |
-| ⚠️ | RTL8812AU/8821AU (`0bda:0811`, out-of-tree driver): loads, enters monitor mode, but captured 0 frames and injection is unverified. See [troubleshooting](docs/08-troubleshooting.md#rtl8812au--rtl8821au-out-of-tree) |
-| ❓ | Bluebinder end-to-end, and the in-tree USB Wi-Fi adapters: not yet tested on hardware |
-| ❌ | Internal Wi-Fi (`qcacld-3.0`) monitor mode / injection: not supported by this kernel |
+| ✅ | Boots: all 60 vendor modules plus 51 NetHunter modules loaded, no symbol errors |
+| ✅ | **Internal Wi-Fi monitor mode** (`wlan0` on `phy0`, Qualcomm qcacld-3.0 via `con_mode=4`): [how-to](docs/05-flash-kernel.md#internal-wi-fi-monitor-mode) |
+| ✅ | **Internal Bluetooth in Kali through Bluebinder**: `hci_vhci` → `/dev/vhci` → `hci0` in the chroot |
+| ✅ | Normal internal Wi-Fi, camera and audio keep working (stock vendor modules load unchanged) |
+| ❌ | Internal Wi-Fi **packet injection**: the Qualcomm driver doesn't support it; use a USB adapter |
+| ⚠️ | RTL8812AU/8821AU (`0bda:0811`, out-of-tree driver, not included): loads and enters monitor mode, but captured 0 frames. See [troubleshooting](docs/08-troubleshooting.md#rtl8812au--rtl8821au-out-of-tree) |
+| ❓ | In-tree USB Wi-Fi adapters (rt2800usb, ath9k_htc, mt76…): the drivers load, but haven't been tested with real adapters yet |
 
 Reports and PRs with test results are welcome.
 

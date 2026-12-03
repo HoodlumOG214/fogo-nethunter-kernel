@@ -23,9 +23,12 @@ Check with `adb shell uname -r` before flashing. Requires Magisk.
 
 193 modules shipped, 51 autoloaded. All 13,448 stock exported-symbol CRCs are unchanged, so the vendor Wi-Fi, camera and audio modules keep working.
 
-## Tested
+## Working
 
-Booted via `fastboot boot`: 60 vendor + 51 NetHunter modules loaded with no symbol errors, `/dev/vhci` present.
-Not yet verified on hardware: Bluebinder end-to-end, and individual USB adapters. Reports welcome.
+- ✅ **Internal Wi-Fi monitor mode**: `wlan0`/`phy0` via `con_mode=4` (see docs/05). No injection on the internal chip.
+- ✅ **Bluetooth in Kali via Bluebinder**: `hci_vhci` → `/dev/vhci` → `hci0`
+- ✅ 60 vendor + 51 NetHunter modules load with no symbol errors; stock Wi-Fi, camera and audio unaffected
+
+Not yet verified with real hardware: individual USB Wi-Fi/SDR/serial adapters. Reports welcome.
 
 Source: LineageOS/android_kernel_motorola_sm6375 @ c229ae0da608 + `config/fogo-nethunter-full.config` (GPL-2.0).

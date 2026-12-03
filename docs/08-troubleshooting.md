@@ -68,7 +68,13 @@ That's why it isn't in the release zips. Build instructions are in [docs/06](06-
 
 ## Internal Wi-Fi monitor mode / injection
 
-Not supported. The internal chip uses Qualcomm's prebuilt `wlan.ko` (qcacld-3.0) from the vendor partition. Patching it would mean rebuilding the vendor module, which this project deliberately avoids. Use a USB adapter from the table in the README.
+**Monitor mode works** through the driver's own switch (`con_mode=4`; see [docs/05](05-flash-kernel.md#internal-wi-fi-monitor-mode)). If it fails:
+
+- `iw dev wlan0 info` still says `managed`: bring the interface down **before** writing `con_mode`, then bring it up again.
+- `/sys/module/wlan/parameters/con_mode` doesn't exist: `wlan.ko` isn't loaded. Check `dmesg | grep -i "disagrees about version"`; with the release kernel this shouldn't happen.
+- Android keeps reconnecting: turn Wi-Fi off in Android settings first, or just run the `ip link`/`con_mode` sequence again.
+
+**Injection does not work** on the internal chip. It uses Qualcomm's prebuilt `wlan.ko` (qcacld-3.0) from the vendor partition, and adding injection would mean rebuilding that vendor module, which this project deliberately avoids. Use a USB adapter from the table in the README.
 
 ## Going fully back to stock Motorola firmware
 
