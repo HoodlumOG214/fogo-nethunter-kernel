@@ -104,6 +104,8 @@ Then check that the phone's own hardware still works: **Wi-Fi, mobile data, came
 
 ### Internal Bluetooth in Kali (Bluebinder + VHCI)
 
+**Shortcut:** install [`chroot-tools/`](../chroot-tools/README.md), then just run `btup` / `btdown` in Kali. The manual steps it automates:
+
 ```bash
 # 1. Android side (adb shell, or the NetHunter "AndroidSu" terminal), FIRST:
 su -c 'ls -l /dev/vhci'          # present = hci_vhci loaded
@@ -130,12 +132,15 @@ Verified on v2 (2026-12-03): `hci0` came up on the phone's internal controller a
 
 ### Internal Wi-Fi monitor mode
 
+**Shortcut:** `mon` / `managed` from [`chroot-tools/`](../chroot-tools/README.md) do all of the following, including switching Android Wi-Fi off and back on.
+
 The built-in Qualcomm radio (`wlan0` / `phy0`, vendor `wlan.ko`) has its own monitor switch. This kernel keeps that driver loading unchanged, which is what makes it available. Normal Wi-Fi drops while monitor mode is on, which also kills wireless debugging and Tailscale. Run these on the phone (NetHunter Terminal) or over a USB adb cable.
 
 ```bash
 # as root (NetHunter AndroidSu terminal, or adb shell su):
-ip link set wlan0 down
-echo 4 > /sys/module/wlan/parameters/con_mode     # 4 = monitor
+cmd wifi set-wifi-enabled disabled                # Android lets go of wlan0
+sleep 2
+echo 4 > /sys/module/wlan/parameters/con_mode     # 4 = monitor (wlan0 is recreated)
 ip link set wlan0 up
 iw dev wlan0 info                                 # type monitor
 iw dev wlan0 set channel 6                        # pick a channel (or let airodump hop)
@@ -145,8 +150,9 @@ airodump-ng wlan0                                 # or: tcpdump -i wlan0 -e, kis
 
 # back to normal Wi-Fi:
 ip link set wlan0 down
-echo 0 > /sys/module/wlan/parameters/con_mode
-ip link set wlan0 up                              # then toggle Wi-Fi in Android settings
+echo 0 > /sys/module/wlan/parameters/con_mode     # 0 = managed
+sleep 2
+cmd wifi set-wifi-enabled enabled                 # reconnects in a few seconds
 ```
 
 Don't run `airmon-ng start wlan0` on the internal radio; use `con_mode` as above. Packet injection (`aireplay-ng`, deauth) is **not** supported by the Qualcomm driver, so use a USB adapter for that.

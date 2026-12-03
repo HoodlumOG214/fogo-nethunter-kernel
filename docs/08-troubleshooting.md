@@ -72,7 +72,7 @@ That's why it isn't in the release zips. Build instructions are in [docs/06](06-
 
 **Monitor mode works** through the driver's own switch (`con_mode=4`; see [docs/05](05-flash-kernel.md#internal-wi-fi-monitor-mode)). If it fails:
 
-- `iw dev wlan0 info` still says `managed`: bring the interface down **before** writing `con_mode`, then bring it up again.
+- `iw dev wlan0 info` still says `managed`: turn Android Wi-Fi off first (`cmd wifi set-wifi-enabled disabled`), then write `con_mode` and `ip link set wlan0 up`, or just use `mon`.
 - `/sys/module/wlan/parameters/con_mode` doesn't exist: `wlan.ko` isn't loaded. Check `dmesg | grep -i "disagrees about version"`; with the release kernel this shouldn't happen.
 - Android keeps reconnecting: turn Wi-Fi off in Android settings first, or just run the `ip link`/`con_mode` sequence again.
 

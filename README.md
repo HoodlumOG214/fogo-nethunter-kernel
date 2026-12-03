@@ -36,7 +36,7 @@ In total: **193 modules shipped**, **51 autoloaded** at boot by a Magisk module.
 |---|---|
 | ✅ | Boots: all 60 vendor modules plus 51 NetHunter modules loaded, no symbol errors |
 | ✅ | **Internal Wi-Fi monitor mode** (`wlan0` on `phy0`, Qualcomm qcacld-3.0 via `con_mode=4`): [how-to](docs/05-flash-kernel.md#internal-wi-fi-monitor-mode) |
-| ✅ | **Internal Bluetooth in Kali through Bluebinder**: `hci_vhci` → `/dev/vhci` → `hci0` in the chroot |
+| ✅ | **Internal Bluetooth in Kali through Bluebinder**: `hci_vhci` → `/dev/vhci` → `hci0` in the chroot; one command: `btup` ([chroot-tools](chroot-tools/README.md)) |
 | ✅ | Normal internal Wi-Fi, camera and audio keep working (stock vendor modules load unchanged) |
 | ❌ | Internal Wi-Fi **packet injection**: the Qualcomm driver doesn't support it; use a USB adapter |
 | ⚠️ | RTL8812AU/8821AU (`0bda:0811`, out-of-tree driver, not included): loads and enters monitor mode, but captured 0 frames. See [troubleshooting](docs/08-troubleshooting.md#rtl8812au--rtl8821au-out-of-tree) |
@@ -100,6 +100,7 @@ scripts/
   select_modules.py              choose NetHunter modules + dependency-ordered autoload list
   restore-stock.sh               flash your backed-up boot.img back
   legacy/fogo-nh-build-v1.sh     first-generation pipeline (built-in drivers, kept for reference)
+chroot-tools/                    btup/btdown (Bluebinder) and mon/managed (monitor mode) helpers for the Kali chroot
 anykernel/anykernel.sh           AnyKernel3 device script (kernel-only swap + module install)
 magisk-module/                   nethunter-kmods Magisk module (loader scripts, load order)
 docs/                            step-by-step guides
