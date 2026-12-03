@@ -463,7 +463,7 @@ main() {
     esac
   done
   say "== fogo NetHunter kernel pipeline =="
-  OUT=$(ask "Output directory" "/mnt/storage/fogo-nethunter-out")
+  OUT=$(ask "Output directory" "$HOME/fogo-nethunter-out")
   mkdir -p "$OUT/work" || die "cannot create $OUT"
   WORK="$OUT/work"
   LOGF="$OUT/$(ask "Log file name" "pipeline-$(date +%Y%m%d-%H%M%S).log")"

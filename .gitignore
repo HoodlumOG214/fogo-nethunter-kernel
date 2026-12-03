@@ -4,3 +4,5 @@
 *.sha256
 out/
 work/
+stock/
+.claude/
