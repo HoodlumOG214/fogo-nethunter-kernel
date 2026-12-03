@@ -105,19 +105,28 @@ Then check that the phone's own hardware still works: **Wi-Fi, mobile data, came
 ### Internal Bluetooth in Kali (Bluebinder + VHCI)
 
 ```bash
-# Android side (adb shell, or the NetHunter "AndroidSu" terminal):
+# 1. Android side (adb shell, or the NetHunter "AndroidSu" terminal), FIRST:
 su -c 'ls -l /dev/vhci'          # present = hci_vhci loaded
-su -c 'svc bluetooth disable'    # Android must let go of the controller
+su -c 'svc bluetooth disable'    # required: Android must let go of the controller
 
-# Kali chroot (NetHunter Terminal -> Kali):
-bluebinder &
-hciconfig -a                     # hci0 ... Bus: Virtual
+# 2. Kali chroot (NetHunter Terminal -> Kali):
+bluebinder &                     # log ends with "successfully initialized bluetooth"
+sleep 5
 hciconfig hci0 up
-bluetoothctl scan on             # or: hcitool lescan, btmgmt find
-
-# Hand Bluetooth back to Android when done:
-pkill bluebinder;  su -c 'svc bluetooth enable'   # (the svc command on the Android side)
+hciconfig -a                     # hci0: Type: Primary  Bus: Virtual ... UP RUNNING
+/usr/libexec/bluetooth/bluetoothd -n &    # or: service bluetooth start
+bluetoothctl scan on             # [NEW] Device xx:xx:... lines
 ```
+
+Use `bluetoothctl` / `btmgmt` (the mgmt API). The legacy `hcitool lescan` fails through Bluebinder with `Set scan parameters failed: Input/output error`.
+
+```bash
+# 3. Hand Bluetooth back to Android when done:
+killall bluebinder bluetoothd    # in Kali
+su -c 'svc bluetooth enable'     # Android side
+```
+
+Verified on v2 (2026-12-03): `hci0` came up on the phone's internal controller and `bluetoothctl` discovered nearby BLE/classic devices.
 
 ### Internal Wi-Fi monitor mode
 
