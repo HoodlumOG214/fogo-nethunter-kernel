@@ -39,7 +39,7 @@ In total: **193 modules shipped**, **51 autoloaded** at boot by a Magisk module.
 | ✅ | **Internal Bluetooth in Kali through Bluebinder**: `hci_vhci` → `/dev/vhci` → `hci0` in the chroot. **First run `svc bluetooth disable`** in NetHunter Terminal → ⋮ → New session → Root shell, then `btup` in Kali ([how-to](docs/05-flash-kernel.md#internal-bluetooth-in-kali-bluebinder--vhci), [chroot-tools](chroot-tools/README.md)) |
 | ✅ | Normal internal Wi-Fi, camera and audio keep working (stock vendor modules load unchanged) |
 | ❌ | Internal Wi-Fi **packet injection**: the Qualcomm driver doesn't support it; use a USB adapter |
-| ✅ | **RTL8812AU/8811AU/8814AU USB Wi-Fi** (`88XXau`, out-of-tree, tested with `0bda:0811`): monitor mode on 2.4 and 5 GHz, capture, and **packet injection** (`aireplay-ng --test`: "Injection is working!"). Build it with [`scripts/build-88XXau.sh`](scripts/build-88XXau.sh); it **must** be a clang + CFI build ([why](docs/08-troubleshooting.md#rtl8812au--rtl8821au-out-of-tree)) |
+| ✅ | **RTL8812AU/8811AU/8814AU USB Wi-Fi** (`88XXau`, out-of-tree, tested with `0bda:0811`): monitor mode on 2.4 and 5 GHz, capture, and **packet injection** (`aireplay-ng --test`: "Injection is working!"). Prebuilt `88XXau.ko` in the release, or build it with [`scripts/build-88XXau.sh`](scripts/build-88XXau.sh); it **must** be a clang + CFI build ([why](docs/08-troubleshooting.md#rtl8812au--rtl8821au-out-of-tree)) |
 | ❓ | In-tree USB Wi-Fi adapters (rt2800usb, ath9k_htc, mt76…): the drivers load, but haven't been tested with real adapters yet |
 
 Reports and PRs with test results are welcome.
@@ -83,6 +83,7 @@ Download from the **Releases** page and check them against `SHA256SUMS`:
 | `NetHunter-fogo-20261201.zip` | **AnyKernel3 zip.** Swaps only the kernel inside your current `boot` (keeps Magisk) and installs the modules as the Magisk module `nethunter-kmods` |
 | `NetHunter-fogo-kmods-20261201.zip` | The same modules as a standalone Magisk module (install from the Magisk app) |
 | `boot-nethunter-fogo-5.4.302-moto-gc229ae0da608-20261201-v2.img` | Full boot image (Magisk-patched LineageOS boot + new kernel), for `fastboot boot` RAM tests |
+| `88XXau.ko` | Out-of-tree RTL8812AU/8811AU/8814AU USB Wi-Fi driver, clang + CFI build (added 2026-12-09). `adb push 88XXau.ko /sdcard/`, then `mon` in Kali loads it. Source: [aircrack-ng/rtl8812au @ `7344855`](https://github.com/aircrack-ng/rtl8812au/tree/734485506a30d6237c2deaad666a19f8ca5379f2) + [`rtl8812au/`](rtl8812au/) patch |
 
 Source for these binaries: [LineageOS/android_kernel_motorola_sm6375 @ `c229ae0da608`](https://github.com/LineageOS/android_kernel_motorola_sm6375/tree/c229ae0da608) plus [`config/fogo-nethunter-full.config`](config/fogo-nethunter-full.config) (GPL-2.0).
 
