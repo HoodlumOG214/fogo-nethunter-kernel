@@ -39,7 +39,7 @@ In total: **193 modules shipped**, **51 autoloaded** at boot by a Magisk module.
 | ✅ | **Internal Bluetooth in Kali through Bluebinder**: `hci_vhci` → `/dev/vhci` → `hci0` in the chroot. **First run `svc bluetooth disable`** in NetHunter Terminal → ⋮ → New session → Root shell, then `btup` in Kali ([how-to](docs/05-flash-kernel.md#internal-bluetooth-in-kali-bluebinder--vhci), [chroot-tools](chroot-tools/README.md)) |
 | ✅ | Normal internal Wi-Fi, camera and audio keep working (stock vendor modules load unchanged) |
 | ❌ | Internal Wi-Fi **packet injection**: the Qualcomm driver doesn't support it; use a USB adapter |
-| ⚠️ | RTL8812AU/8821AU (`0bda:0811`, out-of-tree driver, not included): loads and enters monitor mode, but captured 0 frames. See [troubleshooting](docs/08-troubleshooting.md#rtl8812au--rtl8821au-out-of-tree) |
+| ✅ | **RTL8812AU/8811AU/8814AU USB Wi-Fi** (`88XXau`, out-of-tree, tested with `0bda:0811`): monitor mode on 2.4 and 5 GHz, capture, and **packet injection** (`aireplay-ng --test`: "Injection is working!"). Build it with [`scripts/build-88XXau.sh`](scripts/build-88XXau.sh); it **must** be a clang + CFI build ([why](docs/08-troubleshooting.md#rtl8812au--rtl8821au-out-of-tree)) |
 | ❓ | In-tree USB Wi-Fi adapters (rt2800usb, ath9k_htc, mt76…): the drivers load, but haven't been tested with real adapters yet |
 
 Reports and PRs with test results are welcome.
@@ -98,8 +98,10 @@ scripts/
   stockcrc.py                    extract exported-symbol CRCs from a stock kernel Image
   crc_check.py                   CRC gate (stock vs Module.symvers, and per-.ko imports)
   select_modules.py              choose NetHunter modules + dependency-ordered autoload list
+  build-88XXau.sh                build the out-of-tree RTL8812AU driver (clang + CFI) against work/kbuild
   restore-stock.sh               flash your backed-up boot.img back
   legacy/fogo-nh-build-v1.sh     first-generation pipeline (built-in drivers, kept for reference)
+rtl8812au/                       patch for aircrack-ng/rtl8812au (CFI-safe TX tasklets, clang flags)
 chroot-tools/                    btup/btdown (Bluebinder) and mon/managed (monitor mode) helpers for the Kali chroot
 anykernel/anykernel.sh           AnyKernel3 device script (kernel-only swap + module install)
 magisk-module/                   nethunter-kmods Magisk module (loader scripts, load order)

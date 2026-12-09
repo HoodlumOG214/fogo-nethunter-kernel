@@ -60,13 +60,33 @@ A VPN such as Tailscale also lets you reach the phone by its tailnet IP when it 
 
 ## RTL8812AU / RTL8821AU (out-of-tree)
 
-Status as of 2026-12-01, with an adapter showing USB ID `0bda:0811`:
+Status as of 2026-12-09, with an adapter showing USB ID `0bda:0811`, built with
+[`scripts/build-88XXau.sh`](../scripts/build-88XXau.sh) (clang + CFI):
 
-- ✅ Built against this kernel (`aircrack-ng/rtl8812au`, commit `7344855`); 200/200 imported symbol CRCs match; it loads and creates `wlan1`/`phy1`.
-- ✅ `iw wlan1 set type monitor` + `iw wlan1 set channel 6` are accepted.
-- ❌ `tcpdump -i wlan1` captured **0 frames**. Injection (`aireplay-ng -9`) is unverified: the adb session dropped during the test.
+- ✅ Loads, binds the adapter and creates `wlan1`; 200/200 imported symbol CRCs match.
+- ✅ Monitor mode and capture: 300 frames in 10 s on channel 6 (beacons, data, ACK, RTS/CTS, block-ack), 100 frames
+  each on channels 36 and 149.
+- ✅ Injection: `aireplay-ng --test wlan1` → "Injection is working!", 63–100% probe responses from nearby APs.
+- ✅ `rmmod 88XXau` and loading it again.
 
-That's why it isn't in the release zips. Build instructions are in [docs/06](06-build-from-source.md#out-of-tree-rtl8812au--8821au). Results and fixes are welcome. Things to try: `iw dev wlan1 set monitor control otherbss`, disable driver power saving (`rtw_power_mgnt=0 rtw_enusbss=0` module params), check the adapter is powered (use a powered OTG hub).
+**The phone reboots as soon as the driver probes, transmits or is unloaded.** The module wasn't built with CFI
+(built with GCC, or not with clang against `work/kbuild`). The kernel enforces CFI, so the first indirect call into the
+module panics it. After the reboot the reason is in the pstore log (Android root shell):
+
+```
+grep -a -A3 'Kernel panic' /sys/fs/pstore/console-ramoops-0
+# Kernel panic - not syncing: CFI failure (target: rtw_drv_halt+0x0/0x3c [88XXau])
+```
+
+Check a module before loading it: `llvm-nm 88XXau.ko | grep __cfi_check` must print a symbol, and
+`modinfo 88XXau.ko` must show vermagic `5.4.302-moto-gc229ae0da608`. Rebuild with `scripts/build-88XXau.sh`.
+
+**Unpatched driver: the phone reboots on the first transmitted frame** (e.g. `aireplay-ng`). Even a clang build of
+upstream rtl8812au registers its TX tasklet through a `(void(*)(unsigned long))` cast, which CFI rejects;
+`rtl8812au/0001-clang-cfi-build-fixes.patch` fixes it. The earlier test here (2026-12-01: 0 frames captured, adb
+dropped during the injection test) used the unpatched driver, and that drop is most likely this panic.
+
+The same CFI rule applies to any other out-of-tree module.
 
 ## Internal Wi-Fi monitor mode / injection
 

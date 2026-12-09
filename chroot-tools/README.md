@@ -51,4 +51,4 @@ managed
 Notes:
 - If `btup` prints `Can't init device hci0: Connection timed out` with BD address `00:00:00:00:00:00`, Android hadn't released the controller yet (for example, Bluetooth was turned on seconds earlier). Run `btdown`, wait a few seconds, then `btup` again.
 - `mon` on `wlan0` drops the phone's Wi-Fi, and with it wireless adb and any VPN over Wi-Fi. Mobile data stays up.
-- `wifi-mon.sh` also tries to `insmod /sdcard/88XXau.ko` (the experimental out-of-tree RTL8812AU driver) if that file exists. Without it, that step does nothing.
+- `wifi-mon.sh` also tries to `insmod /sdcard/88XXau.ko` (the out-of-tree RTL8812AU driver, see [docs/06](../docs/06-build-from-source.md#out-of-tree-rtl8812au--8821au)) if that file exists, and then prefers the USB interface (`mon wlan1`). Only put a clang + CFI build there (`scripts/build-88XXau.sh`): a GCC build reboots the phone.

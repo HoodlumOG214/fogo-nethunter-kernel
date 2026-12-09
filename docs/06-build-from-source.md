@@ -84,16 +84,22 @@ If your `uname -r` shows a different hash, `5.4.302-moto-g<NEWHASH>`:
 
 ## Out-of-tree: RTL8812AU / 8821AU
 
-Not part of the release (experimental, see [troubleshooting](08-troubleshooting.md#rtl8812au--rtl8821au-out-of-tree)). To build it against the same tree after `scripts/build.sh build`:
+Driver for RTL8812AU/8811AU/8814AU USB adapters (Alfa AWUS036ACH and similar). After `scripts/build.sh build`:
 
 ```bash
-git clone https://github.com/aircrack-ng/rtl8812au && D=$PWD/rtl8812au
-W=$PWD/work
-PATH=/usr/lib/llvm-21/bin:$PATH make -C $W/src-c229ae0da608 O=$W/kbuild ARCH=arm64 LLVM=1 LLVM_IAS=1 \
-  CROSS_COMPILE=aarch64-linux-gnu- M=$D CONFIG_88XXAU=m \
-  KCFLAGS="-Wno-error -Wno-unknown-warning-option" -j$(nproc) modules
-llvm-strip --strip-debug -o 88XXau.ko $D/88XXau.ko        # 130 MB -> ~3 MB
-python3 scripts/crc_check.py modules $W/kbuild/Module.symvers 88XXau.ko   # drift=0 missing=0
+scripts/build-88XXau.sh                 # -> out/88XXau.ko (~4 MB)
+adb push out/88XXau.ko /sdcard/88XXau.ko  # chroot-tools/wifi-mon.sh (`mon`) insmods it
 ```
 
-`CONFIG_88XXAU=m` must be on the command line. Without it, kbuild finds 0 modules, because the driver's own Makefile normally exports that variable.
+The script clones `aircrack-ng/rtl8812au` at commit `7344855` into `work/rtl8812au`, applies
+[`rtl8812au/0001-clang-cfi-build-fixes.patch`](../rtl8812au/0001-clang-cfi-build-fixes.patch) and builds it with clang
+against `work/kbuild`. It stops if the result has the wrong vermagic, has no `__cfi_check` or fails the CRC gate.
+
+> ⚠️ **Build out-of-tree modules with clang against `work/kbuild`, never with GCC.** The kernel has `CFI_CLANG=y`
+> with `CFI_PERMISSIVE` off. A module without CFI loads, then **panics the phone** (instant reboot) on its first
+> indirect call: USB probe, transmit or `rmmod`. See [troubleshooting](08-troubleshooting.md#rtl8812au--rtl8821au-out-of-tree).
+
+The patch replaces the driver's `(void(*)(unsigned long))` casts on its TX tasklets with typed trampolines (an
+indirect call through a mismatched function type is itself a CFI failure, on the first transmitted frame), and drops
+the GCC-only `-Wno-stringop-overread`. The rest of the driver's callbacks were checked by compiling with strict
+function-pointer types; they match.

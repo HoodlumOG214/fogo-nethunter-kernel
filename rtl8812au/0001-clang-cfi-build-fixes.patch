@@ -1,0 +1,69 @@
+diff --git a/Makefile b/Makefile
+index 63ce43e..a005440 100755
+--- a/Makefile
++++ b/Makefile
+@@ -12,7 +12,7 @@ EXTRA_CFLAGS += -Wno-missing-prototypes
+ #EXTRA_CFLAGS += -Wno-error=cast-function-type
+ #EXTRA_CFLAGS += -Wno-parentheses-equality
+ #EXTRA_CFLAGS += -Wno-error=incompatible-pointer-types
+-EXTRA_CFLAGS += -Wno-stringop-overread
++#EXTRA_CFLAGS += -Wno-stringop-overread
+ #EXTRA_CFLAGS += -Wno-pointer-bool-conversion
+ EXTRA_CFLAGS += -Wno-unknown-pragmas
+ #EXTRA_CFLAGS += -Wno-unused
+diff --git a/hal/rtl8812a/usb/rtl8812au_xmit.c b/hal/rtl8812a/usb/rtl8812au_xmit.c
+index 8da4f79..5bc1182 100644
+--- a/hal/rtl8812a/usb/rtl8812au_xmit.c
++++ b/hal/rtl8812a/usb/rtl8812au_xmit.c
+@@ -18,6 +18,14 @@
+ #include <rtl8812a_hal.h>
+ 
+ 
++#ifdef PLATFORM_LINUX
++/* CFI-safe tasklet trampoline: the kernel enforces CFI, so the handler type must match exactly */
++static void rtl8812au_xmit_tasklet_cfi(unsigned long data)
++{
++	rtl8812au_xmit_tasklet((void *)data);
++}
++#endif
++
+ s32	rtl8812au_init_xmit_priv(_adapter *padapter)
+ {
+ 	struct xmit_priv	*pxmitpriv = &padapter->xmitpriv;
+@@ -25,7 +33,7 @@ s32	rtl8812au_init_xmit_priv(_adapter *padapter)
+ 
+ #ifdef PLATFORM_LINUX
+ 	tasklet_init(&pxmitpriv->xmit_tasklet,
+-		     (void(*)(unsigned long))rtl8812au_xmit_tasklet,
++		     rtl8812au_xmit_tasklet_cfi,
+ 		     (unsigned long)padapter);
+ #endif
+ #ifdef CONFIG_TX_EARLY_MODE
+diff --git a/hal/rtl8814a/usb/rtl8814au_xmit.c b/hal/rtl8814a/usb/rtl8814au_xmit.c
+index 482040b..e00af67 100644
+--- a/hal/rtl8814a/usb/rtl8814au_xmit.c
++++ b/hal/rtl8814a/usb/rtl8814au_xmit.c
+@@ -18,6 +18,14 @@
+ #include <rtl8814a_hal.h>
+ 
+ 
++#ifdef PLATFORM_LINUX
++/* CFI-safe tasklet trampoline: the kernel enforces CFI, so the handler type must match exactly */
++static void rtl8814au_xmit_tasklet_cfi(unsigned long data)
++{
++	rtl8814au_xmit_tasklet((void *)data);
++}
++#endif
++
+ s32	rtl8814au_init_xmit_priv(_adapter *padapter)
+ {
+ 	struct xmit_priv	*pxmitpriv = &padapter->xmitpriv;
+@@ -25,7 +33,7 @@ s32	rtl8814au_init_xmit_priv(_adapter *padapter)
+ 
+ #ifdef PLATFORM_LINUX
+ 	tasklet_init(&pxmitpriv->xmit_tasklet,
+-	     (void(*)(unsigned long))rtl8814au_xmit_tasklet,
++	     rtl8814au_xmit_tasklet_cfi,
+ 	     (unsigned long)padapter);
+ #endif
+ #ifdef CONFIG_TX_EARLY_MODE
